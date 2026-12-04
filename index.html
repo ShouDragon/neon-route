@@ -65,7 +65,6 @@ const STAGES = [
   { maxBumpers: 5, map: ["121111","100051","101111","100063","101111","140001","111111","111111"] },
   { maxBumpers: 5, map: ["121111","100071","111111","180041","101101","100031","111111","111111"] }
 ];
-
 function loadStage(idx) {
   stageIdx = idx % STAGES.length;
   grid = STAGES[stageIdx].map.map(r => r.split('').map(Number));
@@ -75,21 +74,6 @@ function loadStage(idx) {
       if (grid[r][c] === 2) startPos = { c, r };
       if (grid[r][c] === 4) totalStars++;
     }
-  }
-  resetRun();
-}
-
-function resetBot() {
-  collectedStars = {};
-  bot = { x: (startPos.c + 0.5) * CELL, y: (startPos.r + 0.5) * CELL, dx: 0, dy: 1, trail: [], lastCell: `${startPos.c},${startPos.r}` };
-}
-
-function resetRun() {
-  running = false; resetBot();
-  document.getElementById('clear-modal').style.display = 'none';
-  updateText();
-}
-
 function nextStage() { loadStage(stageIdx + 1); }
 
 function spawnSparks(x, y, color, count = 16) {
