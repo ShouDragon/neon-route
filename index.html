@@ -77,17 +77,24 @@ function spawnSparks(x, y, color) {
     particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1, color });
   }
 }
-const grid = [,
- ,
- ,
- ,
- ,
- ,
- ,
-  [1,1,1,1,1,1]
+  const s = 1 + Math.random() * 3.5;
+    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1, color });
+  }
+}
+const mapText = [
+  "112111",
+  "100001",
+  "100101",
+  "100001",
+  "110011",
+  "100001",
+  "100031",
+  "111111"
 ];
+const grid = mapText.map(row => row.split('').map(Number));
 canvas.addEventListener('click', (e) => {
   if (running) return;
+
   const rect = canvas.getBoundingClientRect();
   const c = Math.floor((e.clientX - rect.left) * (canvas.width / rect.width) / CELL);
   const r = Math.floor((e.clientY - rect.top) * (canvas.height / rect.height) / CELL);
