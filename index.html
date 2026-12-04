@@ -56,17 +56,6 @@ let running = false;
 let bumpers = {}; // "c,r": 1 (/) or 2 (\)
 const MAX_BUMPERS = 2;
 
-// Stage 1 レイアウト: 0=空, 1=壁, 2=スタート(下向き), 3=ゴール
-const grid = [,
- ,
- ,
- ,
- ,
- ,
- ,
-  [1,1,1,1,1,1]
-];
-
 let bot = { x: 2.5*CELL, y: 0.5*CELL, dx: 0, dy: 1, trail: [] };
 let particles = [];
 
