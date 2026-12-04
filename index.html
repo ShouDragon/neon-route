@@ -77,7 +77,15 @@ function spawnSparks(x, y, color) {
     particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1, color });
   }
 }
-
+const grid = [,
+ ,
+ ,
+ ,
+ ,
+ ,
+ ,
+  [1,1,1,1,1,1]
+];
 canvas.addEventListener('click', (e) => {
   if (running) return;
   const rect = canvas.getBoundingClientRect();
