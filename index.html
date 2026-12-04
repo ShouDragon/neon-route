@@ -1,1 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NEON ROUTE</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #060913; color: #e0f7fa; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 12px; }
+  .top-bar { width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .title { font-weight: 900; font-size: 1.15em; letter-spacing: 1.5px; color: #00e5ff; text-shadow: 0 0 10px rgba(0,229,255,0.7); }
+  .stage-badge { background: rgba(0,229,255,0.12); border: 1px solid #00e5ff; color: #00e5ff; padding: 4px 12px; border-radius: 12px; font-size: 0.8em; font-weight: bold; }
+  .lang-btn { background: #111827; color: #9ca3af; border: 1px solid #374151; padding: 5px 10px; border-radius: 8px; font-size: 0.8em; font-weight: bold; }
+  canvas { background: radial-gradient(circle at center, #0d1528, #060913); border: 2px solid #1e293b; border-radius: 16px; box-shadow: 0 0 30px rgba(0, 229, 255, 0.18); touch-action: manipulation; }
+  .info-bar { width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; margin: 12px 0; padding: 10px 14px; background: #0f172a; border-radius: 12px; border: 1px solid #1e293b; font-size: 0.88em; }
+  .bumper-count { color: #ffd740; font-weight: bold; }
+  .star-status { color: #00e676; font-weight: bold; }
+  .controls { width: 100%; max-width: 380px; display: flex; gap: 10px; }
+  button.action { flex: 1; padding: 15px; border: none; border-radius: 12px; font-size: 1.05em; font-weight: 800; cursor: pointer; transition: transform 0.1s; }
+  button.action:active { transform: scale(0.97); }
+  .btn-run { background: linear-gradient(135deg, #00e5ff, #00b0ff); color: #050811; box-shadow: 0 4px 15px rgba(0,229,255,0.4); }
+  .btn-reset { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+  .hint-footer { margin-top: 10px; font-size: 0.78em; color: #64748b; }
+  .msg-overlay { display: none; position: fixed; inset: 0; background: rgba(4,7,15,0.88); justify-content: center; align-items: center; padding: 20px; z-index: 10; }
+  .msg-box { background: #0f172a; border: 2px solid #00e676; border-radius: 18px; padding: 24px; text-align: center; max-width: 340px; width: 100%; box-shadow: 0 0 35px rgba(0,230,118,0.35); }
+  .msg-box h2 { color: #00e676; margin: 0 0 10px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="title">NEON ROUTE</div>
+    <div class="stage-badge" id="stage-label">STAGE 1 / 7</div>
+    <button class="lang-btn" onclick="toggleLang()" id="lang-btn">EN</button>
+  </div>
+  <canvas id="game" width="360" height="480"></canvas>
+  <div class="info-bar">
+    <span class="bumper-count" id="bumper-text">反射板: 残り 4 個</span>
+    <span class="star-status" id="star-text">⭐ 0 / 0</span>
+  </div>
+  <div class="controls">
+    <button class="action btn-reset" onclick="resetRun()" id="btn-reset">↺ リセット</button>
+    <button class="action btn-run" onclick="startRun()" id="btn-run">▶ 発進 (RUN)</button>
+  </div>
+  <div class="hint-footer" id="hint-text">空きマスをタップで反射板を配置・回転（／ → ＼ → 解除）</div>
+  <div class="msg-overlay" id="clear-modal">
+    <div class="msg-box">
+      <h2 id="clear-title">STAGE CLEAR!</h2>
+      <p id="clear-desc" style="color:#cbd5e1;font-size:0.92em;line-height:1.5;">ルート接続完了！</p>
+      <button class="action btn-run" style="width:100%;margin-top:12px;" onclick="nextStage()" id="btn-next">次のステージへ ▶</button>
+    </div>
+  </div>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const COLS = 6, ROWS = 8, CELL = 60;
+let lang = 'ja', stageIdx = 0, running = false, tick = 0, totalStars = 0;
+let bumpers = {}, collectedStars = {}, particles = [], grid = [];
+let startPos = { c: 1, r: 0 };
+let bot = { x: 0, y: 0, dx: 0, dy: 1, trail: [], lastCell: "" };
 
+const STAGES = [
+  { maxBumpers: 4, map: ["121111","100011","111001","100011","101111","100001","111131","111111"] },
+  { maxBumpers: 4, map: ["112111","104001","101101","100401","110101","140001","100031","111111"] }
+];
