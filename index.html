@@ -53,15 +53,19 @@
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const COLS = 6, ROWS = 8, CELL = 60;
-let lang = 'ja', stageIdx = 0, running = false, tick = 0, totalStars = 0;
+let lang = 'ja', stageIdx = 0, running = false, tick = 0, totalStars = 0, doorOpen = false;
 let bumpers = {}, collectedStars = {}, particles = [], grid = [];
-let startPos = { c: 1, r: 0 };
+let startPos = { c: 1, r: 0 }, warpA = null, warpB = null;
 let bot = { x: 0, y: 0, dx: 0, dy: 1, trail: [], lastCell: "" };
 
+// 0=空, 1=壁, 2=スタート, 3=ゴール, 4=星, 5=スイッチ, 6=レーザー扉, 7=青ワープ, 8=橙ワープ
 const STAGES = [
-  { maxBumpers: 4, map: ["121111","100011","111001","100011","101111","100001","111131","111111"] },
-  { maxBumpers: 4, map: ["112111","104001","101101","100401","110101","140001","100031","111111"] }
+  { maxBumpers: 6, map: ["121111","100011","111001","100011","101111","100001","111131","111111"] },
+  { maxBumpers: 6, map: ["112111","104001","101101","100401","110101","140001","100031","111111"] },
+  { maxBumpers: 5, map: ["121111","100051","101111","100063","101111","140001","111111","111111"] },
+  { maxBumpers: 5, map: ["121111","100071","111111","180041","101101","100031","111111","111111"] }
 ];
+
 function loadStage(idx) {
   stageIdx = idx % STAGES.length;
   grid = STAGES[stageIdx].map.map(r => r.split('').map(Number));
