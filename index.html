@@ -167,4 +167,48 @@ function drawStar(cx, cy, r) {
   }
   ctx.closePath(); ctx.fill(); ctx.restore();
 }
+function update() {
+  tick++;
+  if (running) {
+    const speed = 4.4;
+    bot.x += bot.dx * speed; bot.y += bot.dy * speed;
+    bot.trail.push({ x: bot.x, y: bot.y });
+    if (bot.trail.length > 20) bot.trail.shift();
+    const c = Math.floor(bot.x / CELL), r = Math.floor(bot.y / CELL);
+    const cx = (c + 0.5) * CELL, cy = (r + 0.5) * CELL;
+    if (Math.hypot(bot.x - cx, bot.y - cy) < 4.5 && bot.lastCell !== `${c},${r}`) {
+      bot.lastCell = `${c},${r}`; bot.x = cx; bot.y = cy;
+      if (grid[r][c] === 4 && !collectedStars[`${c},${r}`]) {
+        collectedStars[`${c},${r}`] = true; spawnSparks(cx, cy, '#ffd740', 18); updateText();
+      }
+      if (grid[r][c] === 5 && !doorOpen) {
+        doorOpen = true; spawnSparks(cx, cy, '#ffea00', 22);
+      }
+      if (grid[r][c] === 7 && warpB) {
+        spawnSparks(cx, cy, '#2979ff', 18);
+        bot.x = (warpB.c + 0.5) * CELL; bot.y = (warpB.r + 0.5) * CELL;
+        bot.lastCell = `${warpB.c},${warpB.r}`; bot.trail = [];
+        spawnSparks(bot.x, bot.y, '#ff9100', 18);
+        return;
+      }
+      if (grid[r][c] === 3) {
+        if (Object.keys(collectedStars).length >= totalStars) {
+          running = false; spawnSparks(bot.x, bot.y, '#00e676', 28);
+          setTimeout(() => document.getElementById('clear-modal').style.display = 'flex', 350);
+          return;
+        } else { spawnSparks(cx, cy, '#ff1744', 18); running = false; return; }
+      }
+      const b = bumpers[`${c},${r}`];
+      if (b === 1) { [bot.dx, bot.dy] = [-bot.dy, -bot.dx]; spawnSparks(cx, cy, '#00e5ff', 14); }
+      else if (b === 2) { [bot.dx, bot.dy] = [bot.dy, bot.dx]; spawnSparks(cx, cy, '#00e5ff', 14); }
+      const nc = c + bot.dx, nr = r + bot.dy;
+      const blocked = nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS || grid[nr][nc] === 1 || (grid[nr][nc] === 6 && !doorOpen);
+      if (blocked) {
+        spawnSparks(bot.x + bot.dx*22, bot.y + bot.dy*22, '#ff1744', 18); running = false;
+      }
+    }
+  }
+  particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.04; });
+  particles = particles.filter(p => p.life > 0);
+}
 
