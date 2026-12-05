@@ -50,4 +50,33 @@
     </div>
   </div>
 <script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const COLS = 6, ROWS = 8, CELL = 60;
+let lang = 'ja', stageIdx = 0, running = false, tick = 0, totalStars = 0, doorOpen = false;
+let bumpers = {}, collectedStars = {}, particles = [], grid = [];
+let startPos = { c: 1, r: 0 }, warpA = null, warpB = null;
+let bot = { x: 0, y: 0, dx: 0, dy: 1, trail: [], lastCell: "" };
+
+const STAGES = [
+  { maxBumpers: 6, map: ["121111","100011","111001","100011","101111","100001","111131","111111"] },
+  { maxBumpers: 6, map: ["112111","104001","101101","100401","110101","140001","100031","111111"] },
+  { maxBumpers: 5, map: ["121111","100051","101111","100063","101111","140001","111111","111111"] },
+  { maxBumpers: 5, map: ["121111","100071","111111","180041","101101","100031","111111","111111"] }
+];
+
+function loadStage(idx) {
+  stageIdx = idx % STAGES.length;
+  grid = STAGES[stageIdx].map.map(r => r.split('').map(Number));
+  bumpers = {}; totalStars = 0; warpA = null; warpB = null;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (grid[r][c] === 2) startPos = { c, r };
+      if (grid[r][c] === 4) totalStars++;
+      if (grid[r][c] === 7) warpA = { c, r };
+      if (grid[r][c] === 8) warpB = { c, r };
+    }
+  }
+  resetRun();
+}
 
