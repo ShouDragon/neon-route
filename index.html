@@ -1,1 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEON ROUTE</title>
+<style>
+body{background:#07070e;color:#0ff;font-family:monospace;text-align:center;margin:0;padding:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+h1{font-size:24px;letter-spacing:3px;text-shadow:0 0 10px #0ff;margin:6px 0}
+.row{display:flex;justify-content:center;gap:8px;margin:8px 0}
+button{background:#0d0d1a;color:#0ff;border:1px solid #0ff;padding:8px 14px;border-radius:6px;font-family:inherit;font-size:13px;font-weight:bold}
+button.on{background:#0ff;color:#07070e}
+#msg{font-size:13px;color:#ff007f;margin:6px 0;min-height:18px}
+canvas{background:#0d0d1a;border:2px solid #0ff;border-radius:10px;display:block;margin:10px auto;box-shadow:0 0 15px rgba(0,255,255,.25)}
+.kofi{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid #ff5e5b;color:#ff5e5b;text-decoration:none;border-radius:6px;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>NEON ROUTE</h1>
+<div class="row">
+  <button id="b-d" class="on" onclick="setMode(0)">DAILY</button>
+  <button id="b-s" onclick="setMode(1)">STAGES</button>
+  <button onclick="init(curBoard)">RESET</button>
+</div>
+<div id="msg">CONNECT ALL NODES</div>
+<canvas id="cv" width="300" height="300"></canvas>
+<div class="row">
+  <button onclick="shareScore()">SHARE RESULT</button>
+</div>
+<a class="kofi" href="https://ko-fi.com" target="_blank">SUPPORT ON KO-FI</a>
 
+<script>
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d"),msg=document.getElementById("msg");
+var STAGES=[
+  [[1,0,0],[0,3,0],[0,0,2]],
+  [[1,0,0,0],[3,0,3,0],[0,0,0,0],[0,3,0,2]],
+  [[1,0,0,0,0],[0,3,0,3,0],[0,0,0,0,0],[0,3,0,3,0],[0,0,2,0,0]]
+];
+var mode=0,sIdx=0,curBoard=[],grid=[],N=3,cs=100,path=[],drag=false,total=0,cleared=false;
+
+function setMode(m){
+  mode=m;
+  document.getElementById("b-d").className=m?"":"on";
+  document.getElementById("b-s").className=m?"on":"";
+  if(m===0){
+    var d=new Date(),s=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+    var b=[[3,3,3,3,3],[3,3,3,3,3],[3,3,3,3,3],[3,3,3,3,3],[3,3,3,3,3]];
+    var r=s%5,c=(s*3)%5,p=[{r:r,c:c}],vis=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]];
+    vis[r][c]=1;
+    for(var i=0;i<60;i++){
+      s=(s*9301+49297)%233280;
+      var dirs=[[-1,0],[1,0],[0,-1],[0,1]],d0=dirs[s%4],nr=r+d0[0],nc=c+d0[1];
+      if(nr>=0&&nr<5&&nc>=0&&nc<5&&vis[nr][nc]===0){r=nr;c=nc;vis[r][c]=1;p.push({r:r,c:c});}
+    }
+    for(var j=0;j<p.length;j++)b[p[j].r][p[j].c]=(j===0)?1:(j===p.length-1?2:0);
+    curBoard=b;
+    msg.innerText="DAILY PUZZLE";
+  }else{
+    curBoard=STAGES[sIdx];
+    msg.innerText="STAGE "+(sIdx+1)+" / "+STAGES.length;
+  }
+  init(curBoard);
+}
+
+function init(b){
+  cleared=false;grid=JSON.parse(JSON.stringify(b));N=grid.length;cs=300/N;path=[];total=0;
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){if(grid[r][c]!==3)total++;if(grid[r][c]===1)path.push({r:r,c:c});}
+  draw();
+}
+
+function draw(){
+  ctx.clearRect(0,0,300,300);
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var x=c*cs+cs/2,y=r*cs+cs/2,v=grid[r][c];
+    ctx.strokeStyle="#1a3a4a";ctx.lineWidth=1;ctx.strokeRect(c*cs,r*cs,cs,cs);
+    if(v===3){
+      ctx.strokeStyle="#ff2a55";ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(x-10,y-10);ctx.lineTo(x+10,y+10);ctx.moveTo(x+10,y-10);ctx.lineTo(x-10,y+10);ctx.stroke();
+    }else{
+      ctx.beginPath();ctx.arc(x,y,v===0?8:14,0,Math.PI*2);
+      ctx.fillStyle=v===1?"#00ff88":(v===2?"#ff007f":"#0088aa");ctx.fill();
+    }
+  }
+  if(path.length>0){
+    ctx.strokeStyle="#00ffff";ctx.lineWidth=10;ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.beginPath();
+    for(var i=0;i<path.length;i++){
+      var px=path[i].c*cs+cs/2,py=path[i].r*cs+cs/2;
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  }
+}
+
+function getPos(e){
+  var rect=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;
+  var c=Math.floor((t.clientX-rect.left)/cs),r=Math.floor((t.clientY-rect.top)/cs);
+  return(r>=0&&r<N&&c>=0&&c<N)?{r:r,c:c}:null;
+}
+
+cv.ontouchstart=cv.onmousedown=function(e){
+  var p=getPos(e),last=path[path.length-1];
+  if(p&&p.r===last.r&&p.c===last.c)drag=true;
+};
+
+cv.ontouchmove=cv.onmousemove=function(e){
+  if(!drag)return;e.preventDefault();
+  var p=getPos(e);if(!p)return;
+  var last=path[path.length-1];
+  if(p.r===last.r&&p.c===last.c)return;
+  if(path.length>1){var prev=path[path.length-2];if(p.r===prev.r&&p.c===prev.c){path.pop();draw();return;}}
+  if(Math.abs(p.r-last.r)+Math.abs(p.c-last.c)!==1)return;
+  if(grid[p.r][p.c]===3)return;
+  for(var i=0;i<path.length;i++)if(path[i].r===p.r&&path[i].c===p.c)return;
+  if(grid[p.r][p.c]===2&&path.length+1!==total)return;
+  path.push(p);draw();
+  if(grid[p.r][p.c]===2&&path.length===total){
+    drag=false;cleared=true;msg.innerText="SYSTEM LINKED! (CLEAR)";
+    if(mode===1)setTimeout(function(){sIdx=(sIdx+1)%STAGES.length;setMode(1);},1000);
+  }
+};
+
+window.ontouchend=window.onmouseup=function(){drag=false;};
+
+function shareScore(){
+  var txt="NEON ROUTE "+(cleared?"CLEARED! ⚡":"PLAYING...")+"\n"+location.href;
+  if(navigator.clipboard){navigator.clipboard.writeText(txt);msg.innerText="COPIED TO CLIPBOARD!";}
+}
+
+setMode(0);
+</script>
+</body>
+</html>
