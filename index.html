@@ -1,1 +1,67 @@
-
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEON ROUTE</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#060913;color:#e0f7fa;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:12px}
+.top{width:100%;max-width:380px;display:flex;align-items:center;margin-bottom:10px;gap:6px}
+.ttl{font-weight:900;font-size:1.1em;letter-spacing:1px;color:#00e5ff;margin-right:auto}
+.bdg{background:rgba(0,229,255,.12);border:1px solid #00e5ff;color:#00e5ff;padding:4px 10px;border-radius:12px;font-size:.78em;font-weight:700}
+.ibtn{background:#111827;color:#9ca3af;border:1px solid #374151;padding:5px 9px;border-radius:8px;font-size:.8em;font-weight:700;cursor:pointer}
+canvas{background:#0a1020;border:2px solid #1e293b;border-radius:16px;touch-action:manipulation;max-width:100%;height:auto}
+.bar{width:100%;max-width:380px;display:flex;justify-content:space-between;margin:12px 0;padding:10px 14px;background:#0f172a;border-radius:12px;border:1px solid #1e293b;font-size:.88em}
+.ctr{width:100%;max-width:380px;display:flex;gap:10px}
+button.act{flex:1;padding:15px;border:none;border-radius:12px;font-size:1.05em;font-weight:800;cursor:pointer}
+.run{background:linear-gradient(135deg,#00e5ff,#00b0ff);color:#050811}
+.rst{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
+.hnt{margin-top:10px;font-size:.78em;color:#64748b;text-align:center}
+.kofi{margin-top:14px;font-size:.82em;color:#38bdf8;text-decoration:none;border:1px solid #1e3a8a;background:rgba(30,58,138,.25);padding:6px 14px;border-radius:20px}
+.ovl{display:none;position:fixed;inset:0;background:rgba(4,7,15,.88);justify-content:center;align-items:center;padding:20px;z-index:10}
+.box{background:#0f172a;border:2px solid #00e676;border-radius:18px;padding:24px;text-align:center;max-width:340px;width:100%}
+.box h2{color:#00e676;margin:0 0 10px}
+.bkofi{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:#ff5e5b;color:#fff;font-weight:700;text-decoration:none;font-size:.95em}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="ttl">NEON ROUTE</div>
+  <div class="bdg" id="slbl">STAGE 1 / 7</div>
+  <button class="ibtn" onclick="tSnd()" id="sbtn">🔊</button>
+  <button class="ibtn" onclick="tLng()" id="lbtn">EN</button>
+</div>
+<canvas id="g" width="360" height="480"></canvas>
+<div class="bar">
+  <span style="color:#ffd740;font-weight:700" id="btxt"></span>
+  <span style="color:#00e676;font-weight:700" id="stxt"></span>
+</div>
+<div class="ctr">
+  <button class="act rst" onclick="rst()" id="brst"></button>
+  <button class="act run" onclick="go()" id="brun"></button>
+</div>
+<div class="hnt" id="htxt"></div>
+<a class="kofi" id="kf1" target="_blank" rel="noopener"></a>
+<div class="ovl" id="mdl">
+  <div class="box">
+    <h2 id="cttl"></h2>
+    <p id="cdsc" style="color:#cbd5e1;font-size:.92em;line-height:1.5"></p>
+    <button class="act run" style="width:100%;margin-top:12px" onclick="nxt()" id="bnxt"></button>
+    <a class="bkofi" id="kf2" target="_blank" rel="noopener"></a>
+  </div>
+</div>
+<script>
+const KOFI="https://ko-fi.com";
+const cv=document.getElementById('g'),cx=cv.getContext('2d'),C=6,R=8,S=60;
+let lg='ja',sn=1,ac=null,si=0,rn=0,tk=0,ts=0,doOpen=0,bm={},cs={},pt=[],gd=[],sp={c:1,r:0},wB=null,bt={};
+const ST=[
+  {m:6,g:["121111","100011","111001","100011","101111","100001","111131","111111"]},
+  {m:7,g:["112111","104001","101101","100401","110101","140001","100031","111111"]},
+  {m:5,g:["121111","100501","101101","104001","101163","111111","111111","111111"]},
+  {m:5,g:["121111","100071","111111","180041","101101","100031","111111","111111"]},
+  {m:6,g:["121111","104001","101101","105001","101161","104001","100031","111111"]},
+  {m:6,g:["121111","100471","101111","180001","101101","104001","111131","111111"]},
+  {m:7,g:["121111","100571","111111","180401","101101","104063","111111","111111"]}
+];
+document.getElementById('kf1').href=document.getElementById('kf2').href=KOFI;
