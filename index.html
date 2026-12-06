@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -178,112 +178,7 @@ function draw() {
         ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d);
         ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d);
         ctx.stroke();
-      } else {
+      } els
         // 通常・スタート・ゴールノード
         ctx.beginPath();
-        ctx.arc(x, y, cellSize * (val === 0 ? 0.14 : 0.26), 0, Math.PI * 2);
-        if (val === 1) {
-          ctx.fillStyle = '#00ff88';
-          ctx.shadowColor = '#00ff88';
-        } else if (val === 2) {
-          ctx.fillStyle = '#ff007f';
-          ctx.shadowColor = '#ff007f';
-        } else {
-          ctx.fillStyle = 'rgba(0, 243, 255, 0.35)';
-          ctx.shadowColor = 'transparent';
-        }
-        ctx.shadowBlur = 15;
-        ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-    }
-  }
-
-  // ルート線の描画
-  if (path.length > 0) {
-    ctx.strokeStyle = '#00f3ff';
-    ctx.lineWidth = cellSize * 0.18;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = '#00f3ff';
-
-    ctx.beginPath();
-    path.forEach((p, i) => {
-      const x = p.c * cellSize + cellSize / 2;
-      const y = p.r * cellSize + cellSize / 2;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-  }
-}
-
-function getCell(clientX, clientY) {
-  const rect = canvas.getBoundingClientRect();
-  const c = Math.floor((clientX - rect.left) / cellSize);
-  const r = Math.floor((clientY - rect.top) / cellSize);
-  if (r >= 0 && r < rows && c >= 0 && c < cols) return { r, c };
-  return null;
-}
-
-function handleMove(clientX, clientY) {
-  if (!isDragging) return;
-  const cell = getCell(clientX, clientY);
-  if (!cell) return;
-
-  const last = path[path.length - 1];
-  if (cell.r === last.r && cell.c === last.c) return;
-
-  // 1つ前に戻ったら巻き戻し
-  if (path.length > 1) {
-    const prev = path[path.length - 2];
-    if (cell.r === prev.r && cell.c === prev.c) {
-      path.pop();
-      draw();
-      return;
-    }
-  }
-
-  // 上下左右の隣接チェック
-  const dist = Math.abs(cell.r - last.r) + Math.abs(cell.c - last.c);
-  if (dist !== 1) return;
-
-  // 障害物・通過済みチェック
-  if (grid[cell.r][cell.c] === 3) return;
-  if (path.some(p => p.r === cell.r && p.c === cell.c)) return;
-
-  // ゴールは全マス埋めた時のみ進入可
-  if (grid[cell.r][cell.c] === 2 && path.length + 1 !== totalPlayable) return;
-
-  path.push(cell);
-  draw();
-
-  // クリア判定
-  if (grid[cell.r][cell.c] === 2 && path.length === totalPlayable) {
-    isDragging = false;
-    setTimeout(() => { overlay.style.display = 'flex'; }, 200);
-  }
-}
-
-canvas.addEventListener('pointerdown', e => {
-  const cell = getCell(e.clientX, e.clientY);
-  if (!cell) return;
-  const last = path[path.length - 1];
-  if (cell.r === last.r && cell.c === last.c) isDragging = true;
-});
-
-window.addEventListener('pointermove', e => handleMove(e.clientX, e.clientY));
-window.addEventListener('pointerup', () => { isDragging = false; });
-
-function resetStage() { initStage(stageIdx); }
-function nextStage() {
-  stageIdx = (stageIdx + 1) % STAGES.length;
-  initStage(stageIdx);
-}
-
-initStage(0);
-</script>
-</body>
-</html>
+        ctx.arc(x, y, cellSize * (val === 
